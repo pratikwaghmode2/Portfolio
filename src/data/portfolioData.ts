@@ -155,7 +155,6 @@ export const portfolioDataEn: PortfolioData = {
       degree: "M.Sc. in Intelligent and Autonomous Systems",
       location: "Nuremberg, Germany",
       duration: "Mar 2026 — Oct 2028 (Expected)",
-      grade: "Grade: 1.6 (Equivalent to German GPA, CGPA: 8.69/10)",
       details: [
         "Specializing in autonomous navigation systems, sensor fusion (LiDAR/Camera), mobile robotics, and machine learning.",
         "Developing control architectures and ROS-based navigation pipelines."
@@ -468,7 +467,6 @@ export const portfolioDataDe: PortfolioData = {
       degree: "M.Sc. in Intelligent and Autonomous Systems",
       location: "Nürnberg, Deutschland",
       duration: "Mär 2026 — Okt 2028 (Voraussichtlich)",
-      grade: "Notenschnitt: 1,6 (CGPA: 8,69/10)",
       details: [
         "Schwerpunkte in autonomen Systemen, Sensorfusion (LiDAR/Kamera), mobiler Robotik und maschinellem Lernen.",
         "Entwicklung von Steuerungsarchitekturen und Navigationspipelines in ROS."
