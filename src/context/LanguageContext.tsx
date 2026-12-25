@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useSyncExternalStore } from "react";
+import { MotionConfig } from "framer-motion";
 import { portfolioDataEn, portfolioDataDe, uiTranslations, PortfolioData } from "@/data/portfolioData";
 
 type Language = "en" | "de";
@@ -14,35 +15,61 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
+const listeners = new Set<() => void>();
+
+function subscribe(callback: () => void) {
+  listeners.add(callback);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === "portfolio-language") callback();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(callback);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getSnapshot(): Language {
+  try {
+    const saved = window.localStorage.getItem("portfolio-language");
+    return saved === "de" ? "de" : "en";
+  } catch {
+    return "en";
+  }
+}
+
+function getServerSnapshot(): Language {
+  return "en";
+}
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>("en");
-  const [mounted, setMounted] = useState(false);
+  const language = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   useEffect(() => {
-    const savedLang = localStorage.getItem("portfolio-language") as Language;
-    if (savedLang === "en" || savedLang === "de") {
-      setLanguageState(savedLang);
+    document.documentElement.lang = language;
+  }, [language]);
+
+  const setLanguage = useCallback((lang: Language) => {
+    try {
+      window.localStorage.setItem("portfolio-language", lang);
+    } catch {
+      // Ignore storage access errors
     }
-    setMounted(true);
+    listeners.forEach((cb) => cb());
   }, []);
 
-  const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
-    localStorage.setItem("portfolio-language", lang);
-  };
+  const data = language === "de" ? portfolioDataDe : portfolioDataEn;
 
-  // Safe fallback to prevent hydration mismatch during Server-Side-Rendering (SSR)
-  const resolvedLanguage = mounted ? language : "en";
-  const data = resolvedLanguage === "de" ? portfolioDataDe : portfolioDataEn;
-
-  const t = (key: keyof typeof uiTranslations.en): string => {
-    const lang = mounted ? language : "en";
-    return uiTranslations[lang][key] || uiTranslations["en"][key] || key;
-  };
+  const t = useCallback(
+    (key: keyof typeof uiTranslations.en): string => {
+      return uiTranslations[language][key] || uiTranslations.en[key] || key;
+    },
+    [language]
+  );
 
   return (
-    <LanguageContext.Provider value={{ language: resolvedLanguage, setLanguage, data, t }}>
-      {children}
+    <LanguageContext.Provider value={{ language, setLanguage, data, t }}>
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </LanguageContext.Provider>
   );
 }

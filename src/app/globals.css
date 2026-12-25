@@ -2,13 +2,13 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
+@theme inline {
   --color-brand-cyan: #0ea5e9;
   --color-brand-purple: #8b5cf6;
   --color-brand-emerald: #10b981;
   --color-brand-blue: #3b82f6;
-  --font-sans: "Outfit", "Inter", system-ui, sans-serif;
-  --font-mono: "Fira Code", "Courier New", Courier, monospace;
+  --font-sans: var(--font-outfit), system-ui, sans-serif;
+  --font-mono: var(--font-fira-code), ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
@@ -21,19 +21,14 @@
   --bg-dots: rgba(255, 255, 255, 0.05);
 }
 
-/* Custom utilities & premium scrollbar */
 @layer base {
-  * {
-    transition: background-color 0.3s ease, border-color 0.3s ease;
-  }
-  
   html {
     scroll-behavior: smooth;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
-  
+
   body {
-    @apply antialiased text-slate-800 bg-slate-50 dark:text-slate-100 dark:bg-[#07090e];
+    @apply antialiased text-slate-800 bg-slate-50 dark:text-slate-100 dark:bg-[#07090e] transition-colors duration-200;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
@@ -53,7 +48,7 @@
 /* Background Grids & Animations */
 .tech-grid {
   background-size: 40px 40px;
-  background-image: 
+  background-image:
     linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
 }
@@ -91,73 +86,26 @@
     transparent 100%
   );
   animation: scanline 8s linear infinite;
+  will-change: transform;
   pointer-events: none;
 }
 
-/* Glowing text effects */
-.glow-text-cyan {
-  text-shadow: 0 0 12px rgba(14, 165, 233, 0.4);
-}
-.glow-text-purple {
-  text-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
-}
-
-/* Custom animation classes */
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-.animate-float {
-  animation: float 6s ease-in-out infinite;
-}
-
-@keyframes pulse-ring {
-  0% {
-    transform: scale(0.95);
-    opacity: 0.5;
-  }
-  50% {
-    opacity: 0.8;
-  }
-  100% {
-    transform: scale(1.05);
-    opacity: 0.5;
-  }
-}
-
-.animate-pulse-ring {
-  animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-/* Glassmorphism utility */
+/* Glassmorphism utilities */
 .glass {
-  @apply bg-white/70 dark:bg-[#0c101b]/70 backdrop-blur-md border border-slate-200/50 dark:border-slate-800/50;
+  @apply bg-white/75 dark:bg-[#0c101b]/75 backdrop-blur-md border border-slate-200/60 dark:border-slate-800/60;
 }
 
 .glass-premium {
-  @apply bg-white/85 dark:bg-[#0e1424]/85 backdrop-blur-lg border border-slate-200/80 dark:border-slate-800/80 shadow-xl;
+  @apply bg-white/90 dark:bg-[#0e1424]/90 backdrop-blur-lg border border-slate-200/80 dark:border-slate-800/80 shadow-lg shadow-slate-900/5 dark:shadow-black/20;
 }
 
-/* Spark/Stream Particles animation for telemetry context */
-@keyframes data-flow {
-  0% {
-    background-position: 0% 50%;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
 
-.animate-data-stream {
-  background: linear-gradient(90deg, #0ea5e9, #8b5cf6, #10b981, #0ea5e9);
-  background-size: 300% 300%;
-  animation: data-flow 12s ease infinite;
+  .scanline-effect::after {
+    animation: none;
+    display: none;
+  }
 }
